@@ -51,8 +51,8 @@ public class LibraryServiceTests
     public void CalculateFine_ShouldReturnCorrectFine()
     {
         _mockRateService.Setup(x => x.GetDailyRate("STUDENT")).Returns(0.50m);
-        decimal result = _libraryService.CalculateFine(3, "STUDENT");
-        Assert.That(result, Is.EqualTo(1.50m));
+        decimal result = _libraryService.CalculateFine(4, "STUDENT");
+        Assert.That(result, Is.EqualTo(2m));
     }
     [Test]
     public void CalculateFine_ShouldCallRateServiceOnce()
