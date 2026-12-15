@@ -1,12 +1,16 @@
 using LibraryControl.Core;
 using Moq;
 using NUnit.Framework;
+using System.Security.Cryptography.X509Certificates;
 
 namespace LibraryControl.Tests;
 
 [TestFixture]
 public class LibraryServiceTests
 {
+    private Mock<IDailyRateService> _mockRateService;
+    private LibraryService _libraryService;
+
     // Примерен тест. НЕ го изтривайте.
     [Test]
     public void CanBorrow_ZeroBooks_ReturnsTrue()
@@ -18,11 +22,50 @@ public class LibraryServiceTests
 
         Assert.That(result, Is.True);
     }
-
-    // Добавете тестовете от заданията:
-    // 1. [TestCase] при 4, 5 и 6 заети книги.
-    // 2. Assert.Throws при -1 заети книги.
-    // 3. Setup / Returns: дневна ставка 0.50m за "STUDENT".
-    // 4. Verify / Times.Once за валидно закъснение.
-    // 5. Verify / Times.Never и It.IsAny<string>() при 0 дни.
+    [SetUp]
+    public void Setup()
+    {
+        _mockRateService = new Mock<IDailyRateService>();
+        _libraryService = new LibraryService(_mockRateService.Object);
+    }
+    //CanBorrow
+    [TestCase(4, true)]
+    [TestCase(5, false)]
+    [TestCase(6, false)]
+    public void CanBorrow_ShouldReturnExpectedResult(int currentLoans, bool expected)
+    {
+        bool result = _libraryService.CanBorrow(currentLoans);
+        Assert.That(result, Is.EqualTo(expected));
+    }
+    [Test]
+    public void CanBorrow_NegativeLoans_ShouldThrowException()
+    {
+        void Negative()
+        {
+            _libraryService.CanBorrow(-1);
+        }
+        Assert.Throws<ArgumentOutOfRangeException>(Negative);
+    }
+    //Calculate Fine
+    [Test]
+    public void CalculateFine_ShouldReturnCorrectFine()
+    {
+        _mockRateService.Setup(x => x.GetDailyRate("STUDENT")).Returns(0.50m);
+        decimal result = _libraryService.CalculateFine(4, "STUDENT");
+        Assert.That(result, Is.EqualTo(2m));
+    }
+    [Test]
+    public void CalculateFine_ShouldCallRateServiceOnce()
+    {
+        _mockRateService.Setup(x => x.GetDailyRate("STUDENT")).Returns(0.50m);
+        _libraryService.CalculateFine(3, "STUDENT");
+        _mockRateService.Verify(x => x.GetDailyRate("STUDENT"), Times.Once);
+    }
+    [Test]
+    public void CalculateFine_ZeroDays_ShouldNotCallRateService()
+    {
+        decimal result = _libraryService.CalculateFine(0, "STUDENT");
+        Assert.That(result, Is.EqualTo(0m));
+        _mockRateService.Verify(x => x.GetDailyRate(It.IsAny<string>()), Times.Never);
+    }
 }
