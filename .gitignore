@@ -1,0 +1,11 @@
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+TestResults/
+packages/
+*.trx
+coverage/
+*.coverage
+*.coveragexml
