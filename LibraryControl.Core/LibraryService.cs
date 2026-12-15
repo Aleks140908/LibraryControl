@@ -18,7 +18,7 @@ public class LibraryService
             throw new ArgumentOutOfRangeException();
 
         // Проверка според броя вече заети книги.
-        return currentLoans <= 5;
+        return currentLoans < 5;//tuk e greshkata
     }
 
     // Ако закъснението е 0 дни, глобата е 0 и не търсим дневна ставка.

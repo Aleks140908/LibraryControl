@@ -1,12 +1,16 @@
 using LibraryControl.Core;
 using Moq;
 using NUnit.Framework;
+using System.Security.Cryptography.X509Certificates;
 
 namespace LibraryControl.Tests;
 
 [TestFixture]
 public class LibraryServiceTests
 {
+    private Mock<IDailyRateService> _mockRateService;
+    private LibraryService _libraryService;
+
     // Примерен тест. НЕ го изтривайте.
     [Test]
     public void CanBorrow_ZeroBooks_ReturnsTrue()
@@ -18,11 +22,30 @@ public class LibraryServiceTests
 
         Assert.That(result, Is.True);
     }
+    [SetUp]
+    public void Setup()
+    {
+        _libraryService = new LibraryService(_mockRateService.Object);
+    }
 
-    // Добавете тестовете от заданията:
-    // 1. [TestCase] при 4, 5 и 6 заети книги.
-    // 2. Assert.Throws при -1 заети книги.
-    // 3. Setup / Returns: дневна ставка 0.50m за "STUDENT".
-    // 4. Verify / Times.Once за валидно закъснение.
-    // 5. Verify / Times.Never и It.IsAny<string>() при 0 дни.
+    // 1. TestCase for 4, 5 and 6 borrowed books.
+    [TestCase(4, true)]
+    [TestCase(5, false)]
+    [TestCase(6, false)]
+    public void CanBorrow_ShouldReturnExpectedResult(int currentLoans, bool expected)
+    {
+        bool result = _libraryService.CanBorrow(currentLoans);
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    // 2. Assert.Throws for -1 borrowed books.
+    [Test]
+    public void CanBorrow_NegativeLoans_ShouldThrowException()
+    {
+        void Negative()
+        {
+            _libraryService.CanBorrow(-1);
+        }
+        Assert.Throws<ArgumentOutOfRangeException>(Negative);
+    }
 }
